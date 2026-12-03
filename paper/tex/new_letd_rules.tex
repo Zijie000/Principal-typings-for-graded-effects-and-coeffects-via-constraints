@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\definecolor{refcol}{RGB}{28,86,160}   % the blue of the references in proofs.tex
+\definecolor{freshcol}{RGB}{0,128,0}   % fresh variables
+\newcommand{\fv}[1]{{\color{freshcol}#1}}
+
+% headings of lemmas, propositions, theorems and corollaries in blue
+\newtheoremstyle{plainblue}{\topsep}{\topsep}{\itshape}{}{\bfseries\color{refcol}}{.}{5pt plus 1pt minus 1pt}
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ {\mdseries(#3)}}}
+\theoremstyle{plainblue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+% named lemmas, without a number
+\newcommand{\namedlemmaname}{}
+\newtheorem*{namedlemmainner}{\namedlemmaname}
+\newenvironment{namedlemma}[1]{\renewcommand{\namedlemmaname}{#1}\begin{namedlemmainner}}{\end{namedlemmainner}}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% ---------------------------------------------------------------- notation
+\newcommand{\ehat}{\hat{e}}
+\newcommand{\fhat}{\hat{f}}
+\newcommand{\rhat}{\hat{r}}
+\newcommand{\shat}{\hat{s}}
+\newcommand{\ghat}{\hat{g}}
+\newcommand{\sub}{\mathrel{<:}}
+\newcommand{\cons}{\mathbin{::}}
+\newcommand{\lapp}{\mathbin{+\!\!+}}
+\newcommand{\fail}{\mathsf{fail}}
+\newcommand{\Let}{\mathsf{let}}
+\newcommand{\In}{\mathsf{in}}
+\newcommand{\letT}[3]{\Let\ \langle #1\rangle = #2\ \In\ #3}
+\newcommand{\letD}[3]{\Let\ [#1] = #2\ \In\ #3}
+\newcommand{\Gen}{\mathsf{GEN}}
+\newcommand{\Solve}{\mathsf{SOLVE}}
+\newcommand{\Infer}{\mathsf{INFER}}
+\newcommand{\inst}{\mathsf{inst}}
+\newcommand{\simplify}{\mathsf{simplify}}
+\newcommand{\DerShare}{\mathsf{DerShare}}
+\newcommand{\Merge}{\mathsf{Merge}}
+\newcommand{\Shared}{\mathsf{Shared}}
+\newcommand{\derlist}{\mathsf{Derlist}}
+\newcommand{\derall}{\mathsf{DerAll}}
+\newcommand{\der}{\mathsf{der}}
+\newcommand{\typeof}{\mathsf{typeof}}
+\newcommand{\gradeof}{\mathsf{gradeof}}
+\newcommand{\dom}{\mathrm{dom}}
+\newcommand{\FTV}{\mathrm{FTV}}
+\newcommand{\FV}{\mathrm{FV}}
+\newcommand{\vars}{\mathrm{vars}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cR}{\mathcal{R}}
+% the typing judgment over E and R
+\newcommand{\vdashER}{\mathrel{\overset{\scriptscriptstyle\cE}{\underset{\scriptscriptstyle\cR}{\vdash}}}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\op}{\mathsf{op}}
+\newcommand{\eqTh}{\mathrel{=_{\mathsf{Th}}}}
+% solver
+\newcommand{\mgu}{\mathsf{MGU}}
+\newcommand{\lift}{\mathsf{LIFT}}
+\newcommand{\dec}{\mathsf{DEC}}
+\newcommand{\resolve}{\mathsf{RESOLVE}}
+\newcommand{\shape}[1]{\lvert #1\rvert}
+\newcommand{\seq}{\doteq}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Shape}{\mathrm{Shape}}
+\newcommand{\lowers}{\preccurlyeq}
+\newcommand{\solves}{\mathrel{\triangleright}}
+% proof layout
+\newlist{steps}{itemize}{2}
+\setlist[steps,1]{label={}, leftmargin=1.2em, itemsep=1pt, topsep=2pt, parsep=0pt}
+\setlist[steps,2]{label=--, leftmargin=1.2em, itemsep=1pt, topsep=1pt, parsep=0pt}
+\newcommand{\casehead}[1]{\par\smallskip\noindent\emph{#1}}
+\newcommand{\proved}[2]{\par\noindent\textit{Proved in} \texttt{proofs.tex}, #1. #2\par\medskip}
+\newcommand{\vdashI}{\mathrel{\vdash^{\!\cap}}}
+
+\begin{document}
+
+\section*{Coeffectful let in the system with intersections (preview)}
+
+\[
+\textsc{letd}\;
+\frac{\Gamma \vdashI t_1 : D_r\,A \qquad \Delta, x : [A]_r \vdashI t_2 : B}
+     {\Gamma + \Delta \vdashI \letD{x}{t_1}{t_2} : B}
+\]
+
+\[
+\textsc{letd-pr}\;
+\frac{[\Gamma_i] \vdashI t : A_i \quad (1 \le i \le n) \qquad
+      \Delta, x : [A_1]_{r_1} \cap \dots \cap [A_n]_{r_n} \vdashI t_2 : B}
+     {r_1 * [\Gamma_1] + \dots + r_n * [\Gamma_n] + \Delta \vdashI \letD{x}{[t]}{t_2} : B}
+\]
+
+\end{document}

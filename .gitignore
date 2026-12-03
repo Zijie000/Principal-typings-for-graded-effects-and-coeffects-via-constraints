@@ -1,0 +1,36 @@
+# OCaml build outputs
+*.cmi
+*.cmo
+*.cmx
+*.o
+_build/
+
+# macOS
+.DS_Store
+
+# Rocq build outputs
+*.vo
+*.vos
+*.vok
+*.glob
+.*.aux
+.lia.cache
+
+# LaTeX build outputs
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.nav
+*.snm
+*.vrb

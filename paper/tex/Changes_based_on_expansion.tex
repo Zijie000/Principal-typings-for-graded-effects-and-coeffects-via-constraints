@@ -1,0 +1,184 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\definecolor{refcol}{RGB}{28,86,160}   % the blue of the references in proofs.tex
+\definecolor{freshcol}{RGB}{0,128,0}   % fresh variables
+\newcommand{\fv}[1]{{\color{freshcol}#1}}
+
+% headings of lemmas, propositions, theorems and corollaries in blue
+\newtheoremstyle{plainblue}{\topsep}{\topsep}{\itshape}{}{\bfseries\color{refcol}}{.}{5pt plus 1pt minus 1pt}
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ {\mdseries(#3)}}}
+\theoremstyle{plainblue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+% named lemmas, without a number
+\newcommand{\namedlemmaname}{}
+\newtheorem*{namedlemmainner}{\namedlemmaname}
+\newenvironment{namedlemma}[1]{\renewcommand{\namedlemmaname}{#1}\begin{namedlemmainner}}{\end{namedlemmainner}}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% ---------------------------------------------------------------- notation
+\newcommand{\ehat}{\hat{e}}
+\newcommand{\fhat}{\hat{f}}
+\newcommand{\rhat}{\hat{r}}
+\newcommand{\shat}{\hat{s}}
+\newcommand{\ghat}{\hat{g}}
+\newcommand{\sub}{\mathrel{<:}}
+\newcommand{\cons}{\mathbin{::}}
+\newcommand{\lapp}{\mathbin{+\!\!+}}
+\newcommand{\fail}{\mathsf{fail}}
+\newcommand{\Let}{\mathsf{let}}
+\newcommand{\In}{\mathsf{in}}
+\newcommand{\letT}[3]{\Let\ \langle #1\rangle = #2\ \In\ #3}
+\newcommand{\letD}[3]{\Let\ [#1] = #2\ \In\ #3}
+\newcommand{\Gen}{\mathsf{GEN}}
+\newcommand{\Solve}{\mathsf{SOLVE}}
+\newcommand{\Infer}{\mathsf{INFER}}
+\newcommand{\inst}{\mathsf{inst}}
+\newcommand{\simplify}{\mathsf{simplify}}
+\newcommand{\DerShare}{\mathsf{DerShare}}
+\newcommand{\Merge}{\mathsf{Merge}}
+\newcommand{\Shared}{\mathsf{Shared}}
+\newcommand{\derlist}{\mathsf{Derlist}}
+\newcommand{\derall}{\mathsf{DerAll}}
+\newcommand{\der}{\mathsf{der}}
+\newcommand{\typeof}{\mathsf{typeof}}
+\newcommand{\gradeof}{\mathsf{gradeof}}
+\newcommand{\dom}{\mathrm{dom}}
+\newcommand{\FTV}{\mathrm{FTV}}
+\newcommand{\FV}{\mathrm{FV}}
+\newcommand{\vars}{\mathrm{vars}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cR}{\mathcal{R}}
+% the typing judgment over E and R
+\newcommand{\vdashER}{\mathrel{\overset{\scriptscriptstyle\cE}{\underset{\scriptscriptstyle\cR}{\vdash}}}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\op}{\mathsf{op}}
+\newcommand{\eqTh}{\mathrel{=_{\mathsf{Th}}}}
+% solver
+\newcommand{\mgu}{\mathsf{MGU}}
+\newcommand{\lift}{\mathsf{LIFT}}
+\newcommand{\dec}{\mathsf{DEC}}
+\newcommand{\resolve}{\mathsf{RESOLVE}}
+\newcommand{\shape}[1]{\lvert #1\rvert}
+\newcommand{\seq}{\doteq}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Shape}{\mathrm{Shape}}
+\newcommand{\lowers}{\preccurlyeq}
+\newcommand{\solves}{\mathrel{\triangleright}}
+% proof layout
+\newlist{steps}{itemize}{2}
+\setlist[steps,1]{label={}, leftmargin=1.2em, itemsep=1pt, topsep=2pt, parsep=0pt}
+\setlist[steps,2]{label=--, leftmargin=1.2em, itemsep=1pt, topsep=1pt, parsep=0pt}
+\newcommand{\casehead}[1]{\par\smallskip\noindent\emph{#1}}
+\newcommand{\proved}[2]{\par\noindent\textit{Proved in} \texttt{proofs.tex}, #1. #2\par\medskip}
+
+\begin{document}
+
+\section*{Changes based on expansion}
+
+\paragraph{Assignments.}
+\begin{align*}
+\chi &::= A \mid G && \text{assignments (linear / intersection)}\\
+G &::= [A]_{\rhat} \mid G \cap G && \text{intersections of discharged assignments; $\cap$ is associative and commutative}
+\end{align*}
+Every intersection has the form $\bigcap_{i=1}^{n} [B_i]_{\shat_i}$ with $n \ge 1$, one discharged assignment
+for each use of the variable.
+\[
+\der(A) = [A]_1,\qquad \der(G) = G,\qquad
+r * \textstyle\bigcap_{i=1}^{n} [B_i]_{\shat_i} = \bigcap_{i=1}^{n} [B_i]_{r \cdot \shat_i}.
+\]
+Scalar multiplication extends pointwise to CONTEXTS, $(r * \Delta)(y) = r * \Delta(y)$, and is undefined if
+some $\Delta(y)$ is linear.
+
+\paragraph{Merging.} $\Merge(\Delta_1, \Delta_2) = \Delta$, where for every
+$y \in \dom(\Delta_1) \cup \dom(\Delta_2)$
+\[
+\Delta(y) =
+\begin{cases}
+\Delta_1(y) & y \notin \dom(\Delta_2)\\
+\Delta_2(y) & y \notin \dom(\Delta_1)\\
+\Delta_1(y) \cap \Delta_2(y) & \text{otherwise}
+\end{cases}
+\]
+$\Merge$ is applied after $\DerShare$, so in the third case both sides are intersections. $\Merge$ produces no
+constraint: the uses of a shared variable keep their own types. For $n \ge 2$ CONTEXTS,
+$\Merge(\Delta_1, \dots, \Delta_n)$ merges them from left to right.
+
+% ======================================================================
+\section*{Constraint generation: changed clauses}
+
+\paragraph{Application.} $\fv{\alpha}, \fv{\beta}$ fresh.
+\[
+\begin{array}{@{}l@{}}
+\Gen(t\;t') = {}\\
+\quad \Let\ (\Gamma_1, A_1, C_1) = \Gen(t)\\
+\quad \phantom{\Let}\ (\Gamma_2, A_2, C_2) = \Gen(t')\\
+\quad \phantom{\Let}\ \Delta = \Merge(\DerShare(\Gamma_1, \Gamma_2))\\
+\quad \In\ \ (\Delta,\ \fv{\beta},\ C_1 \cup C_2 \cup \{A_1 = \fv{\alpha} \to \fv{\beta},\ A_2 \sub \fv{\alpha}\})
+\end{array}
+\]
+
+\paragraph{Effectful let.} $\fv{\alpha}, \fv{\beta}, \fv{\varepsilon}, \fv{\eta}$ fresh. $x \in \dom(\Gamma_2)$ and
+$\Gamma_2(x)$ must be linear (otherwise $\Gen$ fails); write $B = \Gamma_2(x)$.
+\[
+\begin{array}{@{}l@{}}
+\Gen(\letT{x}{t_1}{t_2}) = {}\\
+\quad \Let\ (\Gamma_1, A_1, C_1) = \Gen(t_1)\\
+\quad \phantom{\Let}\ (\Gamma_2, A_2, C_2) = \Gen(t_2)\\
+\quad \phantom{\Let}\ \Delta = \Merge(\DerShare(\Gamma_1,\ \Gamma_2 \setminus \{x\}))\\
+\quad \In\ \ (\Delta,\ T_{\fv{\varepsilon} \cdot \fv{\eta}}\,\fv{\beta},\
+  C_1 \cup C_2 \cup \{A_1 = T_{\fv{\varepsilon}}\,\fv{\alpha},\ A_2 = T_{\fv{\eta}}\,\fv{\beta},\ \fv{\alpha} \sub B\})
+\end{array}
+\]
+The bound variable $x$ stays linear: the effectful let has no let-polymorphism. Only the other variables
+shared by $t_1$ and $t_2$ are affected, through $\Merge$.
+
+\paragraph{Coeffectful let on a promotion.} This clause applies when the bound term is a promotion $[t]$ and
+$x \in \dom(\Gamma_2)$; write $\der(\Gamma_2(x)) = \bigcap_{i=1}^{n} [B_i]_{\shat_i}$.
+$\fv{r_1}, \dots, \fv{r_n}$ fresh.
+\[
+\begin{array}{@{}l@{}}
+\Gen(\letD{x}{[t]}{t_2}) = {}\\
+\quad \Let\ (\Gamma_2, A_2, C_2) = \Gen(t_2)\\
+\quad \phantom{\Let}\ (\Gamma^i, A^i, C^i) = \Gen(t) \qquad \text{for } i = 1, \dots, n\text{, one call each}\\
+\quad \phantom{\Let}\ \Gamma_0 = \Merge(\fv{r_1} * \derall(\Gamma^1), \dots, \fv{r_n} * \derall(\Gamma^n))\\
+\quad \phantom{\Let}\ \Delta = \Merge(\DerShare(\Gamma_0,\ \Gamma_2 \setminus \{x\}))\\
+\quad \In\ \ \bigl(\Delta,\ A_2,\ C_2 \cup \textstyle\bigcup_{i=1}^{n}
+  \bigl(C^i \cup \{A^i \sub B_i,\ \shat_i \le \fv{r_i}\}\bigr)\bigr)
+\end{array}
+\]
+Each call of $\Gen(t)$ draws its own fresh variables, so the $n$ copies share no variable: the $i$-th use of
+$x$ gets its own copy of $t$, with its own type $A^i$ and its own grade $\fv{r_i}$. This gives let-polymorphism
+for promotions: $\letD{f}{[\lambda z.\,z]}{f\;f}$ is typable.
+
+\paragraph{Coeffectful let, otherwise.} This clause applies when the bound term is not a promotion, or
+$x \notin \dom(\Gamma_2)$. $\fv{\alpha}, \fv{r}$ fresh.
+\[
+\begin{array}{@{}l@{}}
+\Gen(\letD{x}{t_1}{t_2}) = {}\\
+\quad \Let\ (\Gamma_1, A_1, C_1) = \Gen(t_1)\\
+\quad \phantom{\Let}\ (\Gamma_2, A_2, C_2) = \Gen(t_2)\\
+\quad \phantom{\Let}\ C_x = \begin{cases}
+    \{0 \le \fv{r}\} & x \notin \dom(\Gamma_2)\\
+    \{\fv{\alpha} \sub B_i \mid 1 \le i \le n\} \cup \{\shat_1 + \dots + \shat_n \le \fv{r}\}
+      & \text{otherwise}
+  \end{cases}\\
+\quad \phantom{\Let\ C_x = {}}\ \text{where } \der(\Gamma_2(x)) = \textstyle\bigcap_{i=1}^{n} [B_i]_{\shat_i}\\
+\quad \phantom{\Let}\ \Delta = \Merge(\DerShare(\Gamma_1,\ \Gamma_2 \setminus \{x\}))\\
+\quad \In\ \ (\Delta,\ A_2,\ C_1 \cup C_2 \cup \{A_1 = D_{\fv{r}}\,\fv{\alpha}\} \cup C_x)
+\end{array}
+\]
+Here the uses of $x$ are folded back: they all draw on one value of type $\fv{\alpha}$, and their grades are
+summed. This is where the equations and the sum that $\Merge$ used to produce now appear.
+
+\end{document}
